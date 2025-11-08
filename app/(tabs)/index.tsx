@@ -10,7 +10,7 @@ import 'react-native-gesture-handler';
 
 
 
-const HomeScreen = () => {
+export const HomeScreen = () => {
   const { theme, toggleTheme } = useThemeCustom();
 
   return (

@@ -1,74 +1,43 @@
+// context/ProductContext.tsx
 import Api from "@/service/Api";
 import { ProductProp } from "@/service/types/productType";
-import React, {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { createContext, ReactNode, useEffect, useState } from "react";
 
-// Define what data your context will provide
 interface ProductContextType {
-  products: ProductProp[];
-  loading: boolean;
-  error: string | null;
+  data: ProductProp[] | null;
+  isLoading: boolean;
+  refresh: () => void;
 }
 
-// Create the context (default value is undefined)
-export const ProductContext = createContext<ProductContextType | undefined>(
-  undefined
-);
+export const ProductContext = createContext<ProductContextType>({
+  data: null,
+  isLoading: false,
+  refresh: () => {},
+});
 
-// Provider component
-export const ProductProvider: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
-  const [products, setProducts] = useState<ProductProp[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+export const ProductProvider = ({ children }: { children: ReactNode }) => {
+  const [data, setData] = useState<ProductProp[] | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await Api.get("/product");
+      setData(response.data.data); // adjust based on your backend structure
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        // const response = await Api.get<ProductProp[]>("product");
-        const response = await Api.get<{
-          success: boolean;
-          data: ProductProp[];
-        }>("product");
-
-        let data = response.data.data;
-        console.log(" response.data:", data);
-        setProducts(data);
-
-        // let data = response.data;
-        // console.log(" response.data:", data);
-        // setProducts(data);
-        
-        return;
-      } catch (err: any) {
-        console.log("Fetch error:", err.message);
-        setError("Failed to load products...");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
+    fetchData();
   }, []);
 
   return (
-    <ProductContext.Provider value={{ products, loading, error }}>
+    <ProductContext.Provider value={{ data, isLoading, refresh: fetchData }}>
       {children}
     </ProductContext.Provider>
   );
-};
-
-// Custom hook for consuming the context easily
-
-export const useProducts = (): ProductContextType => {
-  const context = useContext(ProductContext);
-  if (!context) {
-    throw new Error("useProducts must be used within a ProductProvider");
-  }
-  return context;
 };

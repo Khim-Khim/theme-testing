@@ -1,13 +1,14 @@
 import { ProductProp } from "@/service/types/productType";
+import { Image } from "expo-image";
 import React from "react";
-import { Image, Text, View } from "react-native";
+import { Text, View } from "react-native";
 type Props = {
   item: ProductProp;
 };
 export default function ProductCard({ item }: Props) {
   console.log("Product", item);
   return (
-    <View className="bg-white w-[150] md:w-1/3 lg:w-1/4 rounded-xl p-4 mb-2 shadow-md">
+    <View className=" bg-white w-[23%] rounded-xl p-4 mb-2 border border-gray-600">
       <Image
         source={{ uri: item.image }}
         className="h-40 mb-2 rounded"
